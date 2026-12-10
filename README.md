@@ -10,6 +10,10 @@ The visualization interface is driven by live snapshots produced by the C++ sche
 
 This is just one small example. The framework is intended to be reused and extended for similar warehouse tasks such as path planning, obstacle avoidance, traffic coordination, and grid-based dispatch control.
 
+![Demo](docs/demo/web.png)
+
+This framework features background monitoring and scheduling capabilities, allowing for real-time monitoring of both the robots and the warehouse status.
+
 ## 1. Feature Scope
 
 - Fleet management: tracks robot position, battery level, task phase, operating state, and cumulative travel distance.
