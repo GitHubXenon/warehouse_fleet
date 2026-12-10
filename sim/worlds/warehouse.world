@@ -1,0 +1,41 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <world name="warehouse">
+    <physics type="ode">
+      <max_step_size>0.0025</max_step_size>
+      <real_time_update_rate>400</real_time_update_rate>
+    </physics>
+    <include><uri>model://sun</uri></include>
+    <include><uri>model://ground_plane</uri></include>
+    <plugin name="warehouse_state_bridge" filename="libwarehouse_state_bridge.so">
+      <state_file>logs/gazebo_state.txt</state_file>
+      <cell_size>1.0</cell_size>
+      <origin_x>-10.5</origin_x>
+      <origin_y>-6.5</origin_y>
+    </plugin>
+    <include><name>robot_1</name><uri>model://warehouse_robot_red</uri><pose>-8.5 -4.5 0.14 0 0 0.0</pose></include>
+    <include><name>robot_2</name><uri>model://warehouse_robot_blue</uri><pose>7.5 -3.5 0.14 0 0 3.14159</pose></include>
+    <include><name>robot_3</name><uri>model://warehouse_robot_green</uri><pose>-1.5 3.5 0.14 0 0 -1.5708</pose></include>
+    <include><name>robot_4</name><uri>model://warehouse_robot_orange</uri><pose>7.5 2.5 0.14 0 0 3.14159</pose></include>
+
+    <include><name>shelf_01</name><uri>model://shelf_rack</uri><pose>-6.5 -4.7 0 0 0 1.57079632679</pose></include>
+    <include><name>shelf_02</name><uri>model://shelf_rack</uri><pose>-4.5 -4.7 0 0 0 1.57079632679</pose></include>
+    <include><name>shelf_03</name><uri>model://shelf_rack</uri><pose>2.5 -4.7 0 0 0 1.57079632679</pose></include>
+    <include><name>shelf_04</name><uri>model://shelf_rack</uri><pose>4.5 -4.7 0 0 0 1.57079632679</pose></include>
+    <include><name>shelf_05</name><uri>model://shelf_rack</uri><pose>-6.0 -2.3 0 0 0 1.57079632679</pose></include>
+    <include><name>shelf_06</name><uri>model://shelf_rack</uri><pose>-4.0 -2.3 0 0 0 1.57079632679</pose></include>
+    <include><name>shelf_07</name><uri>model://shelf_rack</uri><pose>2.0 -2.3 0 0 0 1.57079632679</pose></include>
+    <include><name>shelf_08</name><uri>model://shelf_rack</uri><pose>4.0 -2.3 0 0 0 1.57079632679</pose></include>
+    <include><name>shelf_09</name><uri>model://shelf_rack</uri><pose>-6.8 1.3 0 0 0 1.57079632679</pose></include>
+    <include><name>shelf_10</name><uri>model://shelf_rack</uri><pose>-4.8 1.3 0 0 0 1.57079632679</pose></include>
+    <include><name>shelf_11</name><uri>model://shelf_rack</uri><pose>2.9 1.3 0 0 0 1.57079632679</pose></include>
+    <include><name>shelf_12</name><uri>model://shelf_rack</uri><pose>4.9 1.3 0 0 0 1.57079632679</pose></include>
+    <include><name>shelf_13</name><uri>model://shelf_rack</uri><pose>-6.2 3.7 0 0 0 1.57079632679</pose></include>
+    <include><name>shelf_14</name><uri>model://shelf_rack</uri><pose>-4.2 3.7 0 0 0 1.57079632679</pose></include>
+    <include><name>shelf_15</name><uri>model://shelf_rack</uri><pose>2.4 3.7 0 0 0 1.57079632679</pose></include>
+    <include><name>shelf_16</name><uri>model://shelf_rack</uri><pose>4.4 3.7 0 0 0 1.57079632679</pose></include>
+    <ambient>0.48 0.48 0.50 1</ambient>
+    <background>0.72 0.75 0.80 1</background>
+    <shadows>true</shadows>
+  </world>
+</sdf>

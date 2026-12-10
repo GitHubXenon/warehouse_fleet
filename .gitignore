@@ -1,0 +1,11 @@
+build/
+install/
+log/
+logs/
+*.log
+*.out
+*.o
+*.so
+*.a
+*.swp
+.DS_Store

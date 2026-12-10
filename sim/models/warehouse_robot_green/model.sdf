@@ -1,0 +1,51 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <model name="warehouse_robot">
+    <static>false</static>
+    <link name="chassis">
+      <inertial>
+        <mass>18.0</mass>
+        <inertia>
+          <ixx>0.65</ixx><iyy>0.75</iyy><izz>0.85</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <collision name="base_collision">
+        <pose>0 0 0.06 0 0 0</pose>
+        <geometry><cylinder><radius>0.35</radius><length>0.12</length></cylinder></geometry>
+      </collision>
+      <visual name="base_visual">
+        <pose>0 0 0.06 0 0 0</pose>
+        <geometry><cylinder><radius>0.34</radius><length>0.12</length></cylinder></geometry>
+        <material><ambient>0.20 0.72 0.34 1</ambient><diffuse>0.20 0.72 0.34 1</diffuse></material>
+      </visual>
+      <collision name="body_collision">
+        <pose>0 0 0.23 0 0 0</pose>
+        <geometry><box><size>0.60 0.46 0.28</size></box></geometry>
+      </collision>
+      <visual name="body_visual">
+        <pose>0 0 0.23 0 0 0</pose>
+        <geometry><box><size>0.58 0.44 0.26</size></box></geometry>
+        <material><ambient>0.86 0.95 0.86 1</ambient><diffuse>0.86 0.95 0.86 1</diffuse></material>
+      </visual>
+      <collision name="lidar_collision">
+        <pose>0 0 0.46 0 0 0</pose>
+        <geometry><cylinder><radius>0.08</radius><length>0.04</length></cylinder></geometry>
+      </collision>
+      <visual name="lidar_visual">
+        <pose>0 0 0.46 0 0 0</pose>
+        <geometry><cylinder><radius>0.08</radius><length>0.04</length></cylinder></geometry>
+        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material>
+      </visual>
+      <collision name="bumper_collision">
+        <pose>0.32 0 0.18 0 0 0</pose>
+        <geometry><box><size>0.06 0.38 0.18</size></box></geometry>
+      </collision>
+      <visual name="bumper_visual">
+        <pose>0.32 0 0.18 0 0 0</pose>
+        <geometry><box><size>0.06 0.38 0.18</size></box></geometry>
+        <material><ambient>0.95 0.68 0.15 1</ambient><diffuse>0.95 0.68 0.15 1</diffuse></material>
+      </visual>
+    </link>
+  </model>
+</sdf>

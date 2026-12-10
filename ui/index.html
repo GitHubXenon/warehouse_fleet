@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warehouse Fleet Operations</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0b1117;
+  --panel: #111a23;
+  --panel-2: #17232e;
+  --panel-3: #1b2935;
+  --line: #263541;
+  --text: #e7edf1;
+  --muted: #8da0ad;
+  --teal: #55d6c2;
+  --teal-dim: #1f6a66;
+  --amber: #f3b45b;
+  --red: #f07878;
+  --blue: #7eb7ed;
+  --green: #7ad6a2;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); min-width: 320px; }
+button, select { font: inherit; }
+button { cursor: pointer; }
+.topbar { height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0 25px; border-bottom: 1px solid var(--line); background: #0d151d; }
+.brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.brand-mark { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: #173d3c; color: var(--teal); border: 1px solid #286663; font-size: 18px; font-weight: 800; }
+.brand-name { font-size: 13px; font-weight: 800; letter-spacing: .14em; white-space: nowrap; }
+.brand-sub { margin-top: 3px; color: var(--muted); font-size: 10px; letter-spacing: .16em; }
+.top-right { display: flex; align-items: center; gap: 17px; color: var(--muted); font-size: 11px; }
+.live-pill { display: inline-flex; align-items: center; gap: 7px; color: var(--green); border: 1px solid #28513f; border-radius: 20px; padding: 6px 10px; background: #10251e; font-weight: 700; letter-spacing: .08em; }
+.live-dot { height: 7px; width: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px #7ad6a21a; }
+.top-meta { font-family: var(--mono); }
+.shell { max-width: 1800px; margin: 0 auto; padding: 20px 24px 28px; }
+.page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 17px; }
+.eyebrow { color: var(--teal); font-size: 10px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; margin-bottom: 7px; }
+h1 { margin: 0; font-size: clamp(21px, 2.2vw, 29px); letter-spacing: -.035em; font-weight: 720; }
+.heading-note { color: var(--muted); margin-top: 6px; font-size: 12px; }
+.session-state { color: var(--muted); text-align: right; font-family: var(--mono); font-size: 11px; line-height: 1.8; }
+.session-state strong { color: var(--text); font-weight: 600; }
+.metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 11px; margin-bottom: 15px; }
+.metric { background: linear-gradient(145deg, #15212b, #111a23); border: 1px solid var(--line); border-radius: 11px; min-height: 83px; padding: 14px 16px; position: relative; overflow: hidden; }
+.metric:after { content: ""; position: absolute; width: 58px; height: 58px; border-radius: 50%; right: -20px; top: -25px; background: var(--metric-glow, #55d6c211); }
+.metric-label { color: var(--muted); text-transform: uppercase; letter-spacing: .12em; font-size: 9px; font-weight: 800; }
+.metric-value { margin-top: 8px; font-family: var(--mono); font-size: 25px; font-weight: 700; letter-spacing: -.04em; }
+.metric-foot { margin-top: 3px; color: #7f919e; font-size: 10px; }
+.content-grid { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(315px, .83fr); gap: 15px; align-items: stretch; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; min-width: 0; }
+.panel-head { min-height: 54px; padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.panel-title { font-size: 12px; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+.panel-sub { color: var(--muted); font-size: 10px; margin-top: 4px; }
+.canvas-toolbar { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+.tool-button, .control-button, .select-control { border: 1px solid #334652; background: #192631; color: #c6d2d9; border-radius: 7px; padding: 7px 10px; font-size: 10px; font-weight: 700; }
+.tool-button:hover, .control-button:hover { border-color: #5a8e8a; color: white; }
+.tool-button.active { color: var(--teal); border-color: #397d77; background: #15312f; }
+.select-control { padding: 6px 8px; color: var(--text); }
+.canvas-wrap { position: relative; padding: 13px; background: #0e171f; }
+#warehouseCanvas { display: block; width: 100%; height: clamp(390px, 53vw, 650px); border-radius: 8px; background: #d9d9d2; }
+.canvas-caption { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 15px 13px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+.legend { display: flex; align-items: center; gap: 13px; flex-wrap: wrap; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.legend-dot { width: 8px; height: 8px; border-radius: 3px; display: inline-block; }
+.legend-line { width: 17px; height: 3px; border-radius: 3px; display: inline-block; background: var(--teal); }
+.right-column { display: flex; flex-direction: column; gap: 15px; min-width: 0; }
+.robot-detail { padding: 15px 16px 16px; }
+.empty-selection { display: grid; min-height: 140px; place-items: center; text-align: center; color: var(--muted); font-size: 11px; }
+.robot-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.robot-name { font-size: 17px; font-weight: 760; letter-spacing: -.02em; }
+.status-badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 20px; padding: 5px 8px; font-size: 9px; font-weight: 800; letter-spacing: .07em; background: #26343e; color: #b6c2ca; }
+.status-badge:before { content: ""; height: 6px; width: 6px; background: currentColor; border-radius: 50%; }
+.status-MOVING, .status-PARKING { background: #12342f; color: #69d5b0; }
+.status-WAITING { background: #3a2c19; color: var(--amber); }
+.status-FAULTED { background: #401f26; color: var(--red); }
+.status-IDLE { background: #23303b; color: #aab8c2; }
+.status-ASSIGNED { background: #192f47; color: var(--blue); }
+.battery-block { margin: 18px 0 16px; }
+.battery-label { display: flex; justify-content: space-between; color: var(--muted); font-size: 10px; margin-bottom: 7px; }
+.battery-track { height: 7px; border-radius: 10px; background: #27343d; overflow: hidden; }
+.battery-fill { height: 100%; width: 0; background: var(--green); border-radius: inherit; transition: width .2s ease; }
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px 17px; }
+.detail-cell label { display: block; color: #81939f; font-size: 9px; letter-spacing: .11em; text-transform: uppercase; margin-bottom: 5px; }
+.detail-cell strong { font-family: var(--mono); font-size: 12px; font-weight: 650; color: #e0e8ed; }
+.task-list { padding: 5px 13px 10px; display: flex; flex-direction: column; gap: 7px; max-height: 320px; overflow: auto; }
+.task-row { display: grid; grid-template-columns: 29px minmax(0, 1fr) auto; align-items: center; gap: 9px; border: 1px solid #263541; background: #151f28; border-radius: 8px; padding: 9px 9px; }
+.task-icon { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 7px; background: #24343d; color: var(--teal); font-size: 11px; font-weight: 800; }
+.task-id { font-family: var(--mono); font-size: 11px; font-weight: 700; }
+.task-route { color: var(--muted); font-size: 9px; margin-top: 4px; }
+.task-state { text-align: right; color: var(--muted); font-size: 8px; letter-spacing: .08em; font-weight: 800; }
+.task-state.COMPLETED { color: var(--green); }
+.task-state.IN_PROGRESS { color: var(--teal); }
+.task-state.ASSIGNED { color: var(--blue); }
+.task-state.PENDING { color: var(--amber); }
+.bottom-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 15px; margin-top: 15px; }
+.robot-fleet { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; padding: 12px; }
+.robot-card { border: 1px solid #293945; border-radius: 9px; background: #151f28; padding: 10px 11px; text-align: left; color: var(--text); min-width: 0; }
+.robot-card.selected { border-color: #4caaa0; background: #172b2d; box-shadow: inset 0 0 0 1px #4caaa033; }
+.robot-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.robot-card-id { display: flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 800; }
+.robot-chip { width: 9px; height: 9px; border-radius: 3px; }
+.robot-card-pos { color: var(--muted); font: 10px var(--mono); margin-top: 8px; }
+.robot-card-bottom { display: flex; justify-content: space-between; gap: 8px; color: #a4b3bc; font-size: 9px; margin-top: 8px; }
+.event-list { padding: 5px 15px 12px; max-height: 220px; overflow: auto; }
+.event { display: grid; grid-template-columns: 54px 7px minmax(0, 1fr); gap: 8px; align-items: start; padding: 8px 0; border-bottom: 1px solid #202d37; }
+.event:last-child { border-bottom: 0; }
+.event-time { color: #758896; font: 9px var(--mono); }
+.event-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); margin-top: 3px; }
+.event-text { color: #adbbc3; font-size: 10px; line-height: 1.5; }
+.footer { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; color: #677b88; font-size: 9px; padding: 17px 3px 0; }
+.footer code { color: #93a5af; font-family: var(--mono); }
+.toast { position: fixed; right: 22px; bottom: 20px; z-index: 5; background: #1a2b33; border: 1px solid #3b6867; color: #dff8f0; border-radius: 8px; padding: 10px 13px; font-size: 11px; opacity: 0; transform: translateY(8px); transition: .2s ease; pointer-events: none; }
+.toast.visible { opacity: 1; transform: translateY(0); }
+@media (max-width: 1120px) {
+  .content-grid { grid-template-columns: minmax(0, 1.45fr) minmax(285px, .85fr); }
+  .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 850px) {
+  .shell { padding: 15px 13px 22px; }
+  .content-grid, .bottom-grid { grid-template-columns: 1fr; }
+  .right-column { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  .task-list { max-height: 260px; }
+  #warehouseCanvas { height: clamp(340px, 68vw, 540px); }
+}
+@media (max-width: 560px) {
+  .topbar { padding: 0 13px; height: 58px; }
+  .top-right .top-meta { display: none; }
+  .brand-name { font-size: 11px; }
+  .page-heading { align-items: flex-start; }
+  .session-state { display: none; }
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metric:last-child { grid-column: span 2; }
+  .right-column { grid-template-columns: 1fr; }
+  .panel-head { align-items: flex-start; flex-direction: column; }
+  .canvas-toolbar { width: 100%; }
+  #warehouseCanvas { height: 360px; }
+  .canvas-wrap { padding: 7px; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">W</div>
+    <div><div class="brand-name">WAREHOUSE / FLEET OPERATIONS</div><div class="brand-sub">AUTONOMOUS MOBILE ROBOT CONTROL</div></div>
+  </div>
+  <div class="top-right">
+    <span class="top-meta">LOCAL CONTROL NODE · 127.0.0.1</span>
+    <span class="live-pill" id="connectionPill"><i class="live-dot"></i><span id="connectionText">CONNECTING</span></span>
+  </div>
+</header>
+<main class="shell">
+  <section class="page-heading">
+    <div><div class="eyebrow">Operations center / live fleet view</div><h1>Warehouse overview</h1><div class="heading-note">Real-time fleet telemetry, task execution and aisle traffic monitoring.</div></div>
+    <div class="session-state"><div>CONTROL CYCLE <strong id="cycleValue">—</strong></div><div>PLANNER <strong id="plannerValue">—</strong></div></div>
+  </section>
+
+  <section class="metrics" aria-label="Fleet metrics">
+    <div class="metric" style="--metric-glow:#55d6c21c"><div class="metric-label">Fleet online</div><div class="metric-value" id="metricFleet">—</div><div class="metric-foot" id="metricFleetFoot">registered mobile units</div></div>
+    <div class="metric" style="--metric-glow:#7eb7ed1b"><div class="metric-label">Active robots</div><div class="metric-value" id="metricActive">—</div><div class="metric-foot">assigned or returning to park</div></div>
+    <div class="metric" style="--metric-glow:#7ad6a21b"><div class="metric-label">Completed orders</div><div class="metric-value" id="metricCompleted">—</div><div class="metric-foot" id="metricOrdersFoot">transport tasks delivered</div></div>
+    <div class="metric" style="--metric-glow:#f3b45b1b"><div class="metric-label">Open orders</div><div class="metric-value" id="metricOpen">—</div><div class="metric-foot" id="metricPendingFoot">waiting or in progress</div></div>
+    <div class="metric" style="--metric-glow:#c09aff1b"><div class="metric-label">Distance travelled</div><div class="metric-value" id="metricDistance">—</div><div class="metric-foot">grid cells accumulated</div></div>
+  </section>
+
+  <section class="content-grid">
+    <article class="panel">
+      <div class="panel-head">
+        <div><div class="panel-title">Facility map</div><div class="panel-sub">Top-down warehouse plan · live robot positions and assigned routes</div></div>
+        <div class="canvas-toolbar">
+          <button class="tool-button active" id="togglePaths" type="button">Routes on</button>
+          <button class="tool-button active" id="toggleTasks" type="button">Task markers</button>
+          <button class="tool-button" id="fitMap" type="button">Fit facility</button>
+        </div>
+      </div>
+      <div class="canvas-wrap"><canvas id="warehouseCanvas" aria-label="Live top-down warehouse map showing storage racks, robot positions and assigned routes"></canvas></div>
+      <div class="canvas-caption">
+        <div class="legend">
+          <span class="legend-item"><i class="legend-dot" style="background:#a47b52"></i>Storage rack</span>
+          <span class="legend-item"><i class="legend-dot" style="background:#55d6c2"></i>AMR unit</span>
+          <span class="legend-item"><i class="legend-line"></i>Planned route</span>
+          <span class="legend-item"><i class="legend-dot" style="background:#f3b45b"></i>Pickup</span>
+          <span class="legend-item"><i class="legend-dot" style="background:#7eb7ed"></i>Delivery</span>
+        </div>
+        <span id="mapDimensions">MAP —</span>
+      </div>
+    </article>
+
+    <aside class="right-column">
+      <article class="panel">
+        <div class="panel-head"><div><div class="panel-title">Robot telemetry</div><div class="panel-sub">Select a unit on the map or fleet list</div></div><span id="selectedRobotBadge" class="status-badge status-IDLE">NO SELECTION</span></div>
+        <div class="robot-detail" id="robotDetail"><div class="empty-selection">Waiting for fleet telemetry…</div></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><div><div class="panel-title">Transport orders</div><div class="panel-sub">Live task queue and execution state</div></div><span class="panel-sub" id="taskCount">—</span></div>
+        <div class="task-list" id="taskList"><div class="empty-selection">No task data received.</div></div>
+      </article>
+    </aside>
+  </section>
+
+  <section class="bottom-grid">
+    <article class="panel">
+      <div class="panel-head"><div><div class="panel-title">Fleet units</div><div class="panel-sub">Status, coordinates and current assignment</div></div><span class="panel-sub" id="fleetCount">—</span></div>
+      <div class="robot-fleet" id="robotFleet"><div class="empty-selection">No connected units.</div></div>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><div><div class="panel-title">Operations feed</div><div class="panel-sub">Events derived from scheduler state changes</div></div><span class="panel-sub">LOCAL EVENT STREAM</span></div>
+      <div class="event-list" id="eventList"><div class="empty-selection">System events will appear here.</div></div>
+    </article>
+  </section>
+
+  <section class="panel" style="margin-top:15px">
+    <div class="panel-head">
+      <div><div class="panel-title">Simulation controls</div><div class="panel-sub">Controls act on the C++ scheduler process · not a separate visual animation</div></div>
+      <div class="canvas-toolbar">
+        <button class="control-button" id="pauseButton" type="button">Ⅱ &nbsp; Pause</button>
+        <button class="control-button" id="stepButton" type="button">▸| &nbsp; Step cycle</button>
+        <label style="color:var(--muted);font-size:10px" for="speedSelect">Speed</label>
+        <select class="select-control" id="speedSelect" aria-label="Simulation speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+        <button class="control-button" id="exitButton" type="button" style="border-color:#684148;color:#f29a9a">End session</button>
+      </div>
+    </div>
+    <div style="padding:12px 16px;display:flex;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:10px;line-height:1.7">
+      <span>PLANNER WORKERS <strong id="workerCount" style="color:var(--text);font-family:var(--mono)">—</strong></span>
+      <span>SIMULATION STATE <strong id="runState" style="color:var(--teal)">CONNECTING</strong></span>
+      <span>UPDATE STREAM <strong style="color:var(--text);font-family:var(--mono)">120 ms</strong></span>
+      <span>CONTROL API <strong style="color:var(--text);font-family:var(--mono)">LOCAL HTTP</strong></span>
+    </div>
+  </section>
+
+  <footer class="footer"><span>WAREHOUSE FLEET MANAGEMENT SYSTEM · OPERATIONS CONSOLE</span><span>Scheduler telemetry sourced from <code>FleetScheduler</code> · <code>127.0.0.1</code></span></footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('warehouseCanvas');
+  const ctx = canvas.getContext('2d');
+  const palette = ['#24b8a8', '#e6a34b', '#729de0', '#c18bd8', '#85bd62', '#df7e78', '#59afc8', '#d0bb63'];
+  let state = null;
+  let selectedRobotId = null;
+  let showPaths = true;
+  let showTasks = true;
+  let canvasTransform = null;
+  let animations = new Map();
+  let previousCycle = -1;
+  let previousRobotStates = new Map();
+  let events = [];
+  let toastTimer = null;
+  let pollTimer = null;
+  let lastSnapshotAt = 0;
+
+  function robotColor(id) { return palette[(Math.max(1, Number(id)) - 1) % palette.length]; }
+  function fmtPosition(x, y) { return `(${x}, ${y})`; }
+  function timeLabel() { return new Date().toLocaleTimeString([], {hour12:false}); }
+  function showToast(message) {
+    const node = $('toast'); node.textContent = message; node.classList.add('visible');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => node.classList.remove('visible'), 2200);
+  }
+  function addEvent(message, color) {
+    events.unshift({time:timeLabel(), message, color:color || '#55d6c2'});
+    events = events.slice(0, 14); renderEvents();
+  }
+  function renderEvents() {
+    $('eventList').innerHTML = events.length ? events.map(e => `<div class="event"><span class="event-time">${e.time}</span><i class="event-dot" style="background:${e.color}"></i><span class="event-text">${escapeHtml(e.message)}</span></div>`).join('') : '<div class="empty-selection">No operational events yet.</div>';
+  }
+  function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  function acceptSnapshot(next) {
+    if (!next || !next.map || !Array.isArray(next.robots)) return;
+    if (state && next.cycle !== previousCycle) {
+      const now = performance.now();
+      for (const robot of next.robots) {
+        const old = previousRobotStates.get(robot.id);
+        if (old && (old.x !== robot.x || old.y !== robot.y)) {
+          const active = animations.get(robot.id);
+          let from = {x:old.x, y:old.y};
+          if (active) from = interpolate(active, now);
+          animations.set(robot.id, {from, to:{x:robot.x,y:robot.y}, start:now, duration:Math.max(70, 115 / Math.max(.25, next.speed || 1))});
+        }
+        const before = old;
+        if (before && before.status !== robot.status && robot.status === 'WAITING') addEvent(`Robot ${robot.id} entered traffic wait at ${fmtPosition(robot.x, robot.y)}.`, '#f3b45b');
+        if (before && before.task_id !== robot.task_id && robot.task_id !== null) addEvent(`Robot ${robot.id} assigned transport order #${robot.task_id}.`, robotColor(robot.id));
+        if (before && before.carrying === false && robot.carrying === true) addEvent(`Robot ${robot.id} collected order #${robot.task_id}.`, '#f3b45b');
+      }
+      for (const task of next.tasks || []) {
+        const oldTask = state.tasks?.find(t => t.id === task.id);
+        if (oldTask && oldTask.status !== 'COMPLETED' && task.status === 'COMPLETED') addEvent(`Transport order #${task.id} completed.`, '#7ad6a2');
+      }
+    }
+    previousRobotStates = new Map(next.robots.map(r => [r.id, {...r}]));
+    previousCycle = next.cycle;
+    state = next;
+    if (selectedRobotId === null && next.robots.length) selectedRobotId = next.robots[0].id;
+    if (!next.robots.some(r => r.id === selectedRobotId) && next.robots.length) selectedRobotId = next.robots[0].id;
+    lastSnapshotAt = Date.now();
+    updateHeader(); renderDetails(); renderTaskList(); renderFleet();
+    $('connectionText').textContent = 'LIVE';
+    $('connectionPill').style.color = 'var(--green)';
+    $('runState').textContent = next.finished ? 'COMPLETED' : (next.paused ? 'PAUSED' : 'RUNNING');
+    $('pauseButton').textContent = next.paused ? '▶  Resume' : 'Ⅱ  Pause';
+    $('pauseButton').disabled = next.finished;
+    $('stepButton').disabled = !next.paused || next.finished;
+    $('speedSelect').value = String(next.speed || 1);
+    renderScene();
+  }
+
+  function updateHeader() {
+    const m = state.metrics || {};
+    $('cycleValue').textContent = String(state.cycle).padStart(4, '0');
+    $('plannerValue').textContent = `${String(state.planner.type).toUpperCase()} / ${state.planner.threads} WORKERS`;
+    $('metricFleet').textContent = m.robot_count ?? state.robots.length;
+    $('metricFleetFoot').textContent = `${m.robot_count ?? state.robots.length} registered mobile units`;
+    $('metricActive').textContent = m.active_robots ?? 0;
+    $('metricCompleted').textContent = m.completed_tasks ?? 0;
+    $('metricOrdersFoot').textContent = `of ${(state.tasks || []).length} transport orders`;
+    $('metricOpen').textContent = m.unfinished_tasks ?? 0;
+    $('metricPendingFoot').textContent = `${m.pending_tasks ?? 0} awaiting allocation`;
+    $('metricDistance').textContent = (m.travelled_cells ?? 0).toLocaleString();
+    $('mapDimensions').textContent = `MAP ${state.map.width} × ${state.map.height} CELLS`;
+    $('workerCount').textContent = `${state.planner.threads} × ${String(state.planner.type).toUpperCase()}`;
+    $('fleetCount').textContent = `${state.robots.length} UNITS`;
+    $('taskCount').textContent = `${(state.tasks || []).length} TOTAL`;
+  }
+
+  function renderDetails() {
+    const robot = state.robots.find(r => r.id === selectedRobotId);
+    if (!robot) { $('robotDetail').innerHTML = '<div class="empty-selection">Select a robot to inspect its telemetry.</div>'; return; }
+    const badge = $('selectedRobotBadge'); badge.className = `status-badge status-${robot.status}`; badge.textContent = robot.status.replace('_',' ');
+    const batteryColor = robot.battery < 20 ? '#f07878' : robot.battery < 45 ? '#f3b45b' : '#7ad6a2';
+    $('robotDetail').innerHTML = `
+      <div class="robot-title-row"><div class="robot-name" style="display:flex;align-items:center;gap:8px"><i class="robot-chip" style="background:${robotColor(robot.id)};width:11px;height:11px"></i>AMR-${String(robot.id).padStart(2,'0')}</div><span style="font:10px var(--mono);color:var(--muted)">UNIT ${robot.id}</span></div>
+      <div class="battery-block"><div class="battery-label"><span>BATTERY LEVEL</span><strong style="color:${batteryColor};font-family:var(--mono)">${robot.battery.toFixed(1)}%</strong></div><div class="battery-track"><div class="battery-fill" style="width:${Math.max(0,Math.min(100,robot.battery))}%;background:${batteryColor}"></div></div></div>
+      <div class="detail-grid">
+        <div class="detail-cell"><label>Current position</label><strong>${fmtPosition(robot.x,robot.y)}</strong></div>
+        <div class="detail-cell"><label>Navigation target</label><strong>${robot.has_target ? fmtPosition(robot.target_x,robot.target_y) : '—'}</strong></div>
+        <div class="detail-cell"><label>Assigned order</label><strong>${robot.task_id === null ? 'None' : '#'+robot.task_id}</strong></div>
+        <div class="detail-cell"><label>Task phase</label><strong>${robot.returning_to_park ? 'RETURN TO PARK' : robot.task_phase.replace('_',' ')}</strong></div>
+        <div class="detail-cell"><label>Distance travelled</label><strong>${robot.travelled_cells} cells</strong></div>
+        <div class="detail-cell"><label>Traffic wait</label><strong>${robot.wait_cycles} cycles</strong></div>
+        <div class="detail-cell"><label>Payload</label><strong>${robot.carrying ? 'CARRYING' : 'EMPTY'}</strong></div>
+        <div class="detail-cell"><label>Completed orders</label><strong>${robot.completed_tasks}</strong></div>
+      </div>`;
+  }
+
+  function renderTaskList() {
+    const tasks = state.tasks || [];
+    $('taskList').innerHTML = tasks.length ? tasks.map(task => {
+      const route = `${fmtPosition(task.pickup[0],task.pickup[1])} → ${fmtPosition(task.dropoff[0],task.dropoff[1])}`;
+      const assigned = task.assigned_robot === null ? '' : ` · AMR-${task.assigned_robot}`;
+      const stateClass = task.status;
+      return `<div class="task-row"><div class="task-icon">${task.priority}</div><div><div class="task-id">ORDER #${task.id}</div><div class="task-route">${route}${assigned}</div></div><div class="task-state ${stateClass}">${task.status.replace('_',' ')}</div></div>`;
+    }).join('') : '<div class="empty-selection">No configured transport orders.</div>';
+  }
+
+  function renderFleet() {
+    $('robotFleet').innerHTML = state.robots.length ? state.robots.map(robot => `
+      <button type="button" class="robot-card ${robot.id === selectedRobotId ? 'selected' : ''}" data-robot-id="${robot.id}">
+        <div class="robot-card-top"><span class="robot-card-id"><i class="robot-chip" style="background:${robotColor(robot.id)}"></i>AMR-${String(robot.id).padStart(2,'0')}</span><span class="status-badge status-${robot.status}">${robot.status}</span></div>
+        <div class="robot-card-pos">${fmtPosition(robot.x,robot.y)} · ${robot.battery.toFixed(0)}% BATTERY</div>
+        <div class="robot-card-bottom"><span>${robot.task_id === null ? 'NO ASSIGNMENT' : 'ORDER #'+robot.task_id}</span><span>${robot.travelled_cells} cells</span></div>
+      </button>`).join('') : '<div class="empty-selection">No robot units configured.</div>';
+    document.querySelectorAll('[data-robot-id]').forEach(node => node.addEventListener('click', () => selectRobot(Number(node.dataset.robotId))));
+  }
+
+  function selectRobot(id) { selectedRobotId = id; renderDetails(); renderFleet(); renderScene(); }
+
+  function interpolate(anim, now) {
+    const t = Math.max(0, Math.min(1, (now - anim.start) / anim.duration));
+    const smooth = t * t * (3 - 2 * t);
+    return {x:anim.from.x + (anim.to.x - anim.from.x) * smooth, y:anim.from.y + (anim.to.y - anim.from.y) * smooth};
+  }
+  function robotDrawPosition(robot, now) {
+    const anim = animations.get(robot.id);
+    if (!anim) return {x:robot.x, y:robot.y};
+    const pos = interpolate(anim, now);
+    if (now - anim.start >= anim.duration) animations.delete(robot.id);
+    return pos;
+  }
+
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    canvas.width = Math.max(1, Math.round(rect.width * dpr));
+    canvas.height = Math.max(1, Math.round(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    renderScene();
+  }
+
+  function roundedRect(c, x, y, w, h, radius, fill, stroke) {
+    c.beginPath(); c.roundRect(x, y, w, h, radius);
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = 1; c.stroke(); }
+  }
+
+  function drawRack(c, x, y, size, outerWall) {
+    if (outerWall) {
+      const g = c.createLinearGradient(x, y, x + size, y + size);
+      g.addColorStop(0, '#56616a'); g.addColorStop(.5, '#39444c'); g.addColorStop(1, '#2b353d');
+      roundedRect(c, x + 1, y + 1, size - 2, size - 2, 2, g, '#26313a');
+      c.fillStyle = '#88949b'; c.fillRect(x + 4, y + 4, size - 8, 2);
+      return;
+    }
+    c.save();
+    c.shadowColor = '#5a473322'; c.shadowBlur = 4; c.shadowOffsetY = 2;
+    roundedRect(c, x + 3, y + 3, size - 6, size - 6, 3, '#805e40', '#4f4438');
+    c.restore();
+    c.fillStyle = '#bd976d'; c.fillRect(x + 6, y + 6, size - 12, 3);
+    c.fillStyle = '#4b5558'; c.fillRect(x + 6, y + size - 9, size - 12, 3);
+    c.fillStyle = '#9a7654'; c.fillRect(x + 8, y + 11, size - 16, size - 22);
+    const inner = size - 22;
+    const box = Math.max(4, inner * .32);
+    c.fillStyle = '#c18d58'; roundedRect(c, x + 10, y + 14, box, box, 2, '#bd8952', '#805d3d');
+    c.fillStyle = '#d3a16a'; roundedRect(c, x + 13 + box, y + 12, box, box * .9, 2, '#d3a16a', '#8c6846');
+    c.fillStyle = '#7c5637'; c.fillRect(x + 12, y + size - 14, size - 24, 2);
+    c.fillStyle = '#d4b28a'; c.fillRect(x + size / 2 - 1, y + 4, 2, size - 8);
+  }
+
+  function drawTaskMarkers(c, transform) {
+    if (!showTasks) return;
+    for (const task of state.tasks || []) {
+      if (task.status === 'COMPLETED' || task.status === 'FAILED') continue;
+      const [px, py] = task.pickup, [dx, dy] = task.dropoff;
+      const p = cellCenter(px, py, transform), d = cellCenter(dx, dy, transform);
+      c.save();
+      c.globalAlpha = task.status === 'PENDING' ? .75 : .95;
+      c.beginPath(); c.arc(p.x, p.y, transform.cell * .19, 0, Math.PI * 2); c.fillStyle = '#f3b45b'; c.fill();
+      c.lineWidth = 2; c.strokeStyle = '#fff0d1'; c.stroke();
+      c.fillStyle = '#38240d'; c.font = `800 ${Math.max(8,transform.cell*.18)}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('P', p.x, p.y);
+      c.beginPath(); c.moveTo(d.x, d.y-transform.cell*.2); c.lineTo(d.x+transform.cell*.2,d.y); c.lineTo(d.x,d.y+transform.cell*.2); c.lineTo(d.x-transform.cell*.2,d.y); c.closePath();
+      c.fillStyle = '#6da9e4'; c.fill(); c.strokeStyle = '#e1f1ff'; c.stroke();
+      c.fillStyle = '#102a45'; c.fillText('D', d.x, d.y);
+      c.restore();
+    }
+  }
+
+  function cellCenter(x, y, tr) { return {x:tr.x0 + (x + .5) * tr.cell, y:tr.y0 + (y + .5) * tr.cell}; }
+
+  function drawPath(c, robot, tr) {
+    if (!showPaths || !robot.path || robot.path.length < 2) return;
+    c.save();
+    c.lineWidth = Math.max(2, tr.cell * .07); c.lineCap = 'round'; c.lineJoin = 'round';
+    c.strokeStyle = robotColor(robot.id); c.globalAlpha = .72; c.setLineDash([tr.cell*.18, tr.cell*.15]);
+    c.beginPath();
+    robot.path.forEach((point, index) => { const p = cellCenter(point[0], point[1], tr); if (index === 0) c.moveTo(p.x,p.y); else c.lineTo(p.x,p.y); });
+    c.stroke();
+    const end = robot.path[robot.path.length-1]; const p = cellCenter(end[0],end[1],tr);
+    c.setLineDash([]); c.globalAlpha = .9; c.beginPath(); c.arc(p.x,p.y,tr.cell*.09,0,Math.PI*2); c.fillStyle = robotColor(robot.id); c.fill();
+    c.restore();
+  }
+
+  function drawRobot(c, robot, tr, now) {
+    const pos = robotDrawPosition(robot, now);
+    const p = {x:tr.x0 + (pos.x + .5) * tr.cell, y:tr.y0 + (pos.y + .5) * tr.cell};
+    const next = robot.path && robot.path.length > 1 ? robot.path[1] : null;
+    const dx = next ? next[0] - robot.x : 0;
+    const dy = next ? next[1] - robot.y : 0;
+    const angle = dx || dy ? Math.atan2(dy, dx) + Math.PI/2 : 0;
+    const scale = tr.cell;
+    const bodyW = scale*.48, bodyH = scale*.66;
+    const color = robotColor(robot.id);
+    c.save(); c.translate(p.x,p.y);
+    if (robot.id === selectedRobotId) {
+      c.beginPath(); c.arc(0,0,scale*.43,0,Math.PI*2); c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.setLineDash([3,3]); c.stroke(); c.setLineDash([]);
+    }
+    c.rotate(angle);
+    // Protective bumpers and drive wheels.
+    roundedRect(c, -bodyW*.68, -bodyH*.34, bodyW*.19, bodyH*.68, 3, '#202931', '#101820');
+    roundedRect(c, bodyW*.49, -bodyH*.34, bodyW*.19, bodyH*.68, 3, '#202931', '#101820');
+    c.shadowColor = '#17202b55'; c.shadowBlur = 5; c.shadowOffsetY = 2;
+    roundedRect(c, -bodyW/2, -bodyH/2, bodyW, bodyH, scale*.12, '#dce5e8', '#5e6c73');
+    c.shadowBlur = 0; c.shadowOffsetY = 0;
+    roundedRect(c, -bodyW*.39, -bodyH*.39, bodyW*.78, bodyH*.78, scale*.1, color, '#26353d');
+    // Front bumper and status lamps.
+    roundedRect(c, -bodyW*.34, -bodyH*.48, bodyW*.68, bodyH*.09, 3, '#34444c', '#1b2930');
+    c.fillStyle = robot.status === 'FAULTED' ? '#f07878' : '#ddfff5';
+    c.beginPath(); c.arc(-bodyW*.22, -bodyH*.35, scale*.035, 0, Math.PI*2); c.fill();
+    c.beginPath(); c.arc(bodyW*.22, -bodyH*.35, scale*.035, 0, Math.PI*2); c.fill();
+    // Lidar / sensor pod.
+    c.beginPath(); c.arc(0, -bodyH*.03, scale*.115, 0, Math.PI*2); c.fillStyle = '#26353d'; c.fill();
+    c.beginPath(); c.arc(0, -bodyH*.03, scale*.075, 0, Math.PI*2); c.fillStyle = '#a9c8c7'; c.fill();
+    c.beginPath(); c.arc(0, -bodyH*.03, scale*.035, 0, Math.PI*2); c.fillStyle = '#425d66'; c.fill();
+    if (robot.carrying) {
+      roundedRect(c, -bodyW*.25, bodyH*.12, bodyW*.5, bodyH*.34, 3, '#d3a16a', '#725439');
+      c.strokeStyle = '#f4d5ae'; c.lineWidth = 1; c.beginPath(); c.moveTo(-bodyW*.25,bodyH*.22); c.lineTo(bodyW*.25,bodyH*.22); c.stroke();
+    }
+    c.restore();
+    // Unit label and battery arc.
+    c.save();
+    c.beginPath(); c.arc(p.x,p.y,scale*.39,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(0,Math.min(1,robot.battery/100))); c.strokeStyle = robot.battery < 20 ? '#f07878' : '#77d8b2'; c.lineWidth = 2.3; c.stroke();
+    c.font = `800 ${Math.max(9,scale*.2)}px ui-monospace,monospace`; c.textAlign = 'center'; c.textBaseline = 'top';
+    c.fillStyle = '#18262d'; c.fillText(`AMR ${robot.id}`,p.x,p.y+scale*.43);
+    c.restore();
+  }
+
+  function renderScene() {
+    if (!state || !canvas || !ctx) return;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    if (canvas.width !== Math.round(rect.width*dpr) || canvas.height !== Math.round(rect.height*dpr)) resizeCanvas();
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const w = rect.width, h = rect.height;
+    ctx.clearRect(0,0,w,h);
+    const cols = state.map.width, rows = state.map.height;
+    const marginX = Math.min(36,w*.07), marginY = 32;
+    const cell = Math.max(12,Math.min((w-marginX*2)/cols,(h-marginY*2)/rows));
+    const x0 = (w-cols*cell)/2, y0 = (h-rows*cell)/2;
+    const tr = {cell,x0,y0}; canvasTransform = tr;
+    // Concrete floor and subtle tile grid.
+    const floor = ctx.createLinearGradient(0,y0,0,y0+rows*cell); floor.addColorStop(0,'#e5e5df'); floor.addColorStop(1,'#d1d3cc');
+    roundedRect(ctx,x0-8,y0-8,cols*cell+16,rows*cell+16,7,floor,'#59646a');
+    ctx.save(); ctx.beginPath(); ctx.rect(x0,y0,cols*cell,rows*cell); ctx.clip();
+    for (let y=0;y<rows;y++) for (let x=0;x<cols;x++) {
+      const px=x0+x*cell, py=y0+y*cell;
+      ctx.fillStyle = ((x+y)%2===0) ? '#e0e1da' : '#dcddd6'; ctx.fillRect(px,py,cell,cell);
+      ctx.strokeStyle = '#aab1ac44'; ctx.lineWidth = .6; ctx.strokeRect(px,py,cell,cell);
+    }
+    // Aisle centre markings, kept underneath rack structures.
+    ctx.strokeStyle = '#a7afa766'; ctx.lineWidth = 1; ctx.setLineDash([5,7]);
+    for (let y=0;y<rows;y++) if (state.map.rows[y].includes('.')) { const cy=y0+(y+.5)*cell; ctx.beginPath(); ctx.moveTo(x0,cy); ctx.lineTo(x0+cols*cell,cy); ctx.stroke(); }
+    ctx.setLineDash([]);
+    // Storage blocks and perimeter walls.
+    for (let y=0;y<rows;y++) for (let x=0;x<cols;x++) {
+      if (state.map.rows[y][x] !== '#') continue;
+      const edge = x===0 || y===0 || x===cols-1 || y===rows-1;
+      drawRack(ctx,x0+x*cell,y0+y*cell,cell,edge);
+    }
+    // Small floor markings at the transfer / service area.
+    ctx.fillStyle = '#647c8040'; ctx.font = `700 ${Math.max(7,cell*.15)}px sans-serif`; ctx.textAlign='left'; ctx.textBaseline='bottom';
+    ctx.fillText('MATERIAL FLOW AISLES',x0+cell*.55,y0+rows*cell-cell*.18);
+    ctx.restore();
+    // Task endpoints and route overlays are drawn below robots.
+    drawTaskMarkers(ctx,tr);
+    for (const robot of state.robots) drawPath(ctx,robot,tr);
+    const now=performance.now();
+    for (const robot of state.robots) drawRobot(ctx,robot,tr,now);
+    // Facility coordinates and title strip.
+    ctx.fillStyle='#536168'; ctx.font='9px ui-monospace,monospace'; ctx.textAlign='center'; ctx.textBaseline='top';
+    for(let x=0;x<cols;x+=2) ctx.fillText(String(x),x0+(x+.5)*cell,y0+rows*cell+11);
+    ctx.textAlign='left'; ctx.textBaseline='middle';
+    for(let y=0;y<rows;y+=2) ctx.fillText(String(y),x0-18,y0+(y+.5)*cell);
+    if(state.finished){
+      ctx.fillStyle='#101a20bb'; roundedRect(ctx,w/2-82,12,164,25,7,'#172c2b','#37716b');
+      ctx.fillStyle='#9de4cf'; ctx.font='800 10px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('ALL TRANSPORTS COMPLETE',w/2,24.5);
+    }
+  }
+
+  async function postControl(payload) {
+    try {
+      const response = await fetch('/api/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      if (!response.ok) throw new Error('Control request rejected');
+      return true;
+    } catch (error) { showToast(error.message || 'Unable to reach scheduler'); return false; }
+  }
+  async function pollSnapshot() {
+    try {
+      const response=await fetch('/api/snapshot',{cache:'no-store'});
+      if(!response.ok) throw new Error('Telemetry unavailable');
+      acceptSnapshot(await response.json());
+    } catch(error) {
+      $('connectionText').textContent='OFFLINE'; $('connectionPill').style.color='var(--red)'; $('runState').textContent='NO TELEMETRY';
+    }
+  }
+
+  $('togglePaths').addEventListener('click', () => { showPaths=!showPaths; $('togglePaths').classList.toggle('active',showPaths); $('togglePaths').textContent=showPaths?'Routes on':'Routes off'; renderScene(); });
+  $('toggleTasks').addEventListener('click', () => { showTasks=!showTasks; $('toggleTasks').classList.toggle('active',showTasks); $('toggleTasks').textContent=showTasks?'Task markers':'Markers off'; renderScene(); });
+  $('fitMap').addEventListener('click', () => { resizeCanvas(); showToast('Facility view fitted to viewport'); });
+  $('pauseButton').addEventListener('click', async () => { if(!state) return; const action=state.paused?'resume':'pause'; if(await postControl({action})) showToast(action==='pause'?'Scheduler paused':'Scheduler resumed'); });
+  $('stepButton').addEventListener('click', async () => { if(await postControl({action:'step'})) showToast('One scheduler cycle requested'); });
+  $('speedSelect').addEventListener('change', async (event) => { if(await postControl({action:'speed',value:Number(event.target.value)})) showToast(`Simulation speed set to ${event.target.value}×`); });
+  $('exitButton').addEventListener('click', async () => {
+    if(!confirm('End the local warehouse fleet session? The scheduler and dashboard server will stop.')) return;
+    try { await fetch('/api/exit',{method:'POST'}); $('runState').textContent='SESSION STOPPED'; $('connectionText').textContent='OFFLINE'; showToast('Session stopped. You may close this tab.'); }
+    catch(error) { showToast('Unable to stop the local session'); }
+  });
+
+  window.addEventListener('resize',resizeCanvas);
+  if ('ResizeObserver' in window) new ResizeObserver(resizeCanvas).observe(canvas);
+  resizeCanvas(); renderEvents();
+  pollSnapshot(); pollTimer=setInterval(pollSnapshot,120);
+  function animate() { if(state) renderScene(); requestAnimationFrame(animate); }
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
